@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#include <gap.h>
 #include <stdio.h>
 #include "pico/stdlib.h"
 #include "FreeRTOS.h"
@@ -23,6 +24,7 @@
 int btstack_main(int argc, const char * argv[]);
 static btstack_packet_callback_registration_t hci_event_callback_registration;
 
+static uint8_t nr_connections = 0;
 static void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint16_t size){
     UNUSED(size);
     UNUSED(channel);
@@ -34,6 +36,13 @@ static void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packe
             gap_local_bd_addr(local_addr);
             printf("BTstack up and running on %s.\n", bd_addr_to_str(local_addr));
             break;
+        case BTSTACK_EVENT_NR_CONNECTIONS_CHANGED: {
+                // if (btstack_event_state_get_state(packet) != HCI_STATE_WORKING) return;
+                uint8_t new_connections = btstack_event_nr_connections_changed_get_number_connections(packet);
+                printf("Number of connections changed from %d to %d\n", nr_connections, new_connections);
+                nr_connections = new_connections;
+                break;
+            }
         default:
             break;
     }
